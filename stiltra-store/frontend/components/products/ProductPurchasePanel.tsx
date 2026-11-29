@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getCartItems, saveCartItems } from "@/lib/cart";
 
 interface PurchasePanelProps {
   product: {
@@ -53,6 +54,8 @@ export default function ProductPurchasePanel({
       localStorage.getItem("stiltra-cart") || "[]"
     );
 
+    const existingItems = getCartItems();
+
     const existingIndex = existingCart.findIndex(
       (item: typeof cartItem) =>
         item.productId === cartItem.productId &&
@@ -65,6 +68,8 @@ export default function ProductPurchasePanel({
     } else {
       existingCart.push(cartItem);
     }
+
+    saveCartItems(existingItems);
 
     localStorage.setItem(
       "stiltra-cart",

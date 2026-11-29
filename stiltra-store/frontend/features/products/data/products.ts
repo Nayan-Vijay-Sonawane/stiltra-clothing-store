@@ -95,6 +95,7 @@ export const products: Product[] = [
     images: [
       "/images/products/womens-trousers.png",
       "/images/products/womens-trousers-back.png",
+      "/images/products/womens-trousers-detail.png"
     ],
     sizes: ["XS", "S", "M", "L", "XL"],
     colors: ["Black", "Brown", "Beige"],
