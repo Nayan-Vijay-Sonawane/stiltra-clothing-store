@@ -1,9 +1,9 @@
 export type PaymentMethodType = "cod" | "upi" | "card";
 
 export interface ShippingAddress {
-    fullname: string;
+    fullName: string;
     email: string;
-    phone: number;
+    phone: string;
     addressLine1: string;
     addressLine2: string;
     city: string;
