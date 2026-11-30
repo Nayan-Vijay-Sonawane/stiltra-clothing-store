@@ -162,7 +162,10 @@ export default function CheckoutForm({
                             id={field.name}
                             name={field.name}
                             type={field.type || "text"}
+                            value={address[field.name]}
+                            onChange={handleChange}
                             
+
                         ></input>
                     </div>
                 ))}
