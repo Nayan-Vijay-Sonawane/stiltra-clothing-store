@@ -164,14 +164,38 @@ export default function CheckoutForm({
                             type={field.type || "text"}
                             value={address[field.name]}
                             onChange={handleChange}
+                            placeholder={field.placeholder}
+                            aria-invalid={Boolean(errors[field.name])}
+                            aria-describedby={
+                                errors[field.name]
+                                ? `${field.name}-error`
+                                : undefined
+                            }
                             
-
-                        ></input>
+                            className='w-full border border-gray-300 px-4 py-3 text-sm outline-none focus:border-black'
+                        >
+                            {errors[field.name] && (
+                                <p 
+                                    id={`${field.name}-error`}
+                                    role="alert"
+                                    className='text-red-600 text-sm mt-1'
+                                >
+                                    {errors[field.name]}
+                                </p>
+                            )}
+                        </input>
                     </div>
                 ))}
 
             </div>
 
+            <button 
+                type="submit"
+                className='mt-7 bg-black text-white px-8 py-4 text-sm uppercase tracking-wider'
+            >
+                Continue to payment
+            </button>
+
         </form>
-    )
+    );
 }
