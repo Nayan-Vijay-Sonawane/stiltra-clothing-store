@@ -2,19 +2,24 @@ import express from "express";
 import cors from "cors";
 import { env } from "./config/env";
 import apiRouter from "./routes";
+import cookieParser from "cookie-parser";
+import authRoutes from "./routes/auth.routes";
+
 
 const app = express();
 
 app.use(
     cors({
-        origin: env.frontendUrl,
+        origin: process.env.FRONTEND_URL,
         credentials: true,
     })
 );
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(express.urlencoded({ extended: true}));
 
 app.use("/api", apiRouter);
+app.use("/api/v1/auth", authRoutes);
 
 export default app;
