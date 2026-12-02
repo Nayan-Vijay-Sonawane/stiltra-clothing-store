@@ -21,7 +21,7 @@ export default function AccountPage() {
         if (!active) return;
 
         if (!currentUser) {
-          router.replace("/login");
+          router.replace("/account/login");
           return;
         }
 
@@ -43,7 +43,7 @@ export default function AccountPage() {
   async function handleLogout() {
     try {
       await logoutUser();
-      router.replace("/login");
+      router.replace("/account/login");
       router.refresh();
     } catch {
       alert("Unable to log out. Please try again.");

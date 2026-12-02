@@ -195,7 +195,7 @@ export default function AuthForm({
             : "New to STILTRA? "}
 
           <Link
-            href={isRegister ? "/login" : "/register"}
+            href={isRegister ? "/account/login" : "/account/register"}
             className="text-black underline underline-offset-4"
           >
             {isRegister ? "Sign in" : "Create account"}
