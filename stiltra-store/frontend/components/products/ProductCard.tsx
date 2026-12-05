@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import Badge from "@/components/ui/Badge";
-import WishlistButton from "@/components/wishlist/WishListButton";
+import WishlistButton from "@/components/wishlist/WishlistButton";
 
 import type { Product } from "@/types/product";
 

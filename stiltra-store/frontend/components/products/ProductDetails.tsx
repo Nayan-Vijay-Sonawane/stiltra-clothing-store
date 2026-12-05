@@ -1,7 +1,7 @@
 import type { Product } from "@/types/product";
 import ProductGallery from "./ProductGallery";
 import ProductPurchasePanel from "./ProductPurchasePanel";
-import WishlistButton from "@/components/wishlist/WishListButton";
+import WishlistButton from "@/components/wishlist/WishlistButton";
 
 interface ProductDetailsProps {
   product: Product;

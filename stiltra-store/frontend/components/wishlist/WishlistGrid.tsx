@@ -2,6 +2,8 @@
 
 import ProductCard from "@/components/products/ProductCard";
 import { useWishlist } from "@/features/wishlist/wishlist-context";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function WishlistGrid() {
     const {
@@ -10,6 +12,16 @@ export default function WishlistGrid() {
         error,
         refreshWishlist,
     } = useWishlist();
+
+    const router = useRouter();
+
+    useEffect(() => {
+        if (status === "unauthenticated") {
+            router.replace(
+                "/account/login?redirect=/wishlist"
+            );
+        }
+    }, [status, router]);
 
     if (status === "loading") {
         return (
@@ -74,7 +86,7 @@ export default function WishlistGrid() {
 
                 <a
                     href="/men"
-                    className="mt-6 inline-block bg-[#111111] px-8 py-3 text-sm text-white"
+                    className="mt-6 inline-block bg-[#111111] px-8 py-3 text-sm !text-white"
                 >
                     Explore Collection
                 </a>
