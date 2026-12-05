@@ -101,6 +101,11 @@ const userSchema = new Schema<IUser>(
             enum: ["customer", "admin"],
             default: "customer",
         },
+
+        addresses: {
+            type: [addressSchema],
+            default: [],
+        },
     },
     { timestamps: true }
 );
