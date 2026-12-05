@@ -40,7 +40,7 @@ export default function AccountPage() {
         }
       } catch {
         if (active) {
-          router.replace("/login");
+          router.replace("/account/login");
         }
       } finally {
         if (active) {
@@ -59,7 +59,7 @@ export default function AccountPage() {
   async function handleLogout() {
     try {
       await logoutUser();
-      router.replace("/login");
+      router.replace("/account/login");
       router.refresh();
     } catch {
       alert("Unable to log out. Please try again.");
@@ -126,7 +126,7 @@ export default function AccountPage() {
               ))}
 
               <Link
-                href="/orders"
+                href="/account/orders"
                 className="block px-4 py-3 text-sm text-[#6B6B6B] hover:bg-[#F8F7F4]"
               >
                 My Orders
