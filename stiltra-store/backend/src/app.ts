@@ -4,6 +4,7 @@ import { env } from "./config/env";
 import apiRouter from "./routes";
 import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.routes";
+import userRoutes from "./routes/user.routes";
 
 
 const app = express();
@@ -21,5 +22,6 @@ app.use(express.urlencoded({ extended: true}));
 
 app.use("/api", apiRouter);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/users", userRoutes);
 
 export default app;
