@@ -1,6 +1,7 @@
 import type { Product } from "@/types/product";
 import ProductGallery from "./ProductGallery";
 import ProductPurchasePanel from "./ProductPurchasePanel";
+import WishlistButton from "@/components/wishlist/WishListButton";
 
 interface ProductDetailsProps {
   product: Product;
@@ -62,6 +63,16 @@ export default function ProductDetails({
         <p className="text-sm leading-7 text-gray-600">
           {product.description}
         </p>
+
+        <div className="my-7 border-t border-gray-200" />
+
+        <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium">
+                Save this product
+            </p>
+
+            <WishlistButton productId={product.id} />
+        </div>
 
         <div className="my-7 border-t border-gray-200" />
 

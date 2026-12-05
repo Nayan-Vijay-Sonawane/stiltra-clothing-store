@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 import User from "../models/User";
 import Product from "../models/Product";
+import type { IProduct } from "../models/Product";
 
 const wishlistProductFields =
     "name slug category audience price originalPrice image images description sizes colors isNew";
@@ -30,14 +31,16 @@ export const getWishlist = async (
         }
 
         // Remove references to inactive or deleted products.
-        const activeProducts = user.wishlist.filter(
-            (product) => product !== null
+        const activeProducts = (
+            user.wishlist as unknown as Array<IProduct | null>
+        ).filter(
+            (product): product is IProduct => product !== null
         );
 
         res.status(200).json({
             success: true,
             count: activeProducts.length,
-            products: activeProducts.map((product: any) => ({
+            products: activeProducts.map((product) => ({
                 ...product.toObject(),
                 id: product._id.toString(),
             })),
