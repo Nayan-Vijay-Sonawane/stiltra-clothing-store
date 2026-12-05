@@ -19,6 +19,7 @@ export interface IUser extends Document {
     phone?: string;
     role: "customer" | "admin";
     addresses: IAddress[];
+    wishlist: mongoose.Types.ObjectId[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -104,6 +105,16 @@ const userSchema = new Schema<IUser>(
 
         addresses: {
             type: [addressSchema],
+            default: [],
+        },
+
+        wishlist: {
+            type: [
+                {
+                    type: Schema.Types.ObjectId,
+                    ref: "Product",
+                },
+            ],
             default: [],
         },
     },

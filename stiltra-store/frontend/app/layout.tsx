@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, DM_Sans, } from "next/font/google";
 import "./globals.css";
+import { WishlistProvider } from "@/features/wishlist/wishlist-context";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: Readonly<{children : React.Reac
       <body 
         className={`${cormorant.variable} ${dmSans.variable}`}
         >
-          {children}
+          <WishlistProvider>
+            {children}
+          </WishlistProvider>
         </body>
     </html>
   );
