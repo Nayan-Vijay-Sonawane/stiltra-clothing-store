@@ -317,9 +317,12 @@ export const getOrderById = async (
     next: NextFunction
 ) => {
     try {
-        const { orderId } = req.params;
+        const orderId = req.params.orderId;
 
-        if (!mongoose.Types.ObjectId.isValid(orderId)) {
+        if (
+            typeof orderId !== "string" ||
+            !mongoose.Types.ObjectId.isValid(orderId)
+        ) {
             res.status(400).json({
                 success: false,
                 message: "Invalid order ID",

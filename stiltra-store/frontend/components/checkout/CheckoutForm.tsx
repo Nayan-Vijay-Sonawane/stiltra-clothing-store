@@ -173,7 +173,7 @@ export default function CheckoutForm({
                             }
                             
                             className='w-full border border-gray-300 px-4 py-3 text-sm outline-none focus:border-black'
-                        >
+                        />
                             {errors[field.name] && (
                                 <p 
                                     id={`${field.name}-error`}
@@ -183,7 +183,7 @@ export default function CheckoutForm({
                                     {errors[field.name]}
                                 </p>
                             )}
-                        </input>
+                        
                     </div>
                 ))}
 

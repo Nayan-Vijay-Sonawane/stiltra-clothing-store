@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import ShippingAddressForm from "./ShippingAddressForm";
 import PaymentMethod from "./PaymentMethod";
@@ -14,9 +15,15 @@ import type {
   PaymentMethodType,
 } from "@/types/checkout";
 
-import { getCartItems } from "@/lib/cart";
+import { getCartItems, saveCartItems } from "@/lib/cart";
+import { createOrder } from "@/lib/orders";
 
 export default function CheckoutPageClient() {
+  const router = useRouter();
+
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [orderError, setOrderError] = useState("");
+
   const [items, setItems] = useState<CartItem[]>([]);
   const [address, setAddress] =
     useState<ShippingAddress | null>(null);
@@ -46,6 +53,59 @@ export default function CheckoutPageClient() {
 
   function handlePaymentContinue() {
     setStep("review");
+  }
+
+  async function handlePlaceOrder() {
+  if (!address || items.length === 0) {
+    return;
+  }
+
+  try {
+    setIsPlacingOrder(true);
+    setOrderError("");
+
+    const result = await createOrder({
+      items: items.map((item) => ({
+        productId: item.productId,
+        name: item.name,
+        price: item.price,
+        size: item.size,
+        color: item.color,
+        quantity: item.quantity,
+      })),
+
+      shippingAddress: {
+        fullName: address.fullName,
+        email: address.email,
+        phone: address.phone,
+        addressLine1: address.addressLine1,
+        addressLine2: address.addressLine2,
+        city: address.city,
+        state: address.state,
+        pincode: address.pincode,
+      },
+
+      paymentMethod,
+    });
+
+    // Clear the cart only after successful order creation.
+    saveCartItems([]);
+
+    // Navigate to the order confirmation page.
+    router.push(`/order-confirmation/${result.order.id}`);
+
+    } catch (error) {
+      console.error("Order placement failed:", error);
+
+      setOrderError(
+        error instanceof Error
+          ? error.message
+          : "Unable to place your order. Please try again."
+      );
+
+    } finally {
+      setIsPlacingOrder(false);
+    }
   }
 
   if (isLoading) {
@@ -141,21 +201,41 @@ export default function CheckoutPageClient() {
           )}
 
           {step === "review" && address && (
-            <>
-              <OrderReview
-                address={address}
-                paymentMethod={paymentMethod}
-                onEdit={() => setStep("address")}
-              />
+          <>
+            <OrderReview
+              address={address}
+              paymentMethod={paymentMethod}
+              onEdit={() => setStep("address")}
+            />
 
-              <button
-                onClick={() => setStep("payment")}
-                className="w-full border border-black py-4 text-sm uppercase tracking-wider"
+            {orderError && (
+              <p
+                role="alert"
+                className="text-sm text-red-600"
               >
-                Back to Payment
-              </button>
-            </>
-          )}
+                {orderError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={handlePlaceOrder}
+              disabled={isPlacingOrder}
+              className="w-full bg-black text-white py-4 text-sm uppercase tracking-wider disabled:opacity-50"
+            >
+              {isPlacingOrder ? "Placing Order..." : "Confirm Order"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStep("payment")}
+              disabled={isPlacingOrder}
+              className="w-full border border-black py-4 text-sm uppercase tracking-wider"
+            >
+              Back to Payment
+            </button>
+          </>
+        )}
 
         </div>
 
