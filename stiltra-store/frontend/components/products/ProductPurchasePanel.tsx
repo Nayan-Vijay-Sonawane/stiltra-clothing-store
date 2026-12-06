@@ -29,55 +29,57 @@ export default function ProductPurchasePanel({
   const [message, setMessage] = useState("");
 
   function handleAddToCart() {
-    if (sizes.length > 0 && !selectedSize) {
-      setMessage("Please select a size.");
-      return;
-    }
+      if (sizes.length > 0 && !selectedSize) {
+          setMessage("Please select a size.");
+          return;
+      }
 
-    if (colors.length > 0 && !selectedColor) {
-      setMessage("Please select a colour.");
-      return;
-    }
+      if (colors.length > 0 && !selectedColor) {
+          setMessage("Please select a colour.");
+          return;
+      }
 
-    const cartItem = {
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      size: selectedSize,
-      color: selectedColor,
-      quantity,
-      image: product.image,
-    };
+      const cartItem = {
+          productId: product.id,
+          name: product.name,
+          price: product.price,
+          size: selectedSize,
+          color: selectedColor,
+          quantity,
+          image: product.image,
+      };
 
-    // Temporary MVP cart persistence.
-    const existingCart = JSON.parse(
-      localStorage.getItem("stiltra-cart") || "[]"
-    );
+      const existingItems = getCartItems();
 
-    const existingItems = getCartItems();
+      const existingIndex = existingItems.findIndex(
+          (item) =>
+              item.productId === cartItem.productId &&
+              item.size === cartItem.size &&
+              item.color === cartItem.color
+      );
 
-    const existingIndex = existingCart.findIndex(
-      (item: typeof cartItem) =>
-        item.productId === cartItem.productId &&
-        item.size === cartItem.size &&
-        item.color === cartItem.color
-    );
+      let updatedItems;
 
-    if (existingIndex >= 0) {
-      existingCart[existingIndex].quantity += quantity;
-    } else {
-      existingCart.push(cartItem);
-    }
+      if (existingIndex >= 0) {
+          updatedItems = existingItems.map((item, index) =>
+              index === existingIndex
+                  ? {
+                      ...item,
+                      quantity: item.quantity + quantity,
+                  }
+                  : item
+          );
+      } else {
+          updatedItems = [
+              ...existingItems,
+              cartItem,
+          ];
+      }
 
-    saveCartItems(existingItems);
+      saveCartItems(updatedItems);
 
-    localStorage.setItem(
-      "stiltra-cart",
-      JSON.stringify(existingCart)
-    );
-
-    setMessage("Product added to your bag.");
-  }
+      setMessage("Product added to your bag.");
+}
 
   return (
     <div className="space-y-7">
