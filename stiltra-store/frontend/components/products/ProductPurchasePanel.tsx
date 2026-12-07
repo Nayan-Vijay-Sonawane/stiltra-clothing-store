@@ -29,56 +29,55 @@ export default function ProductPurchasePanel({
   const [message, setMessage] = useState("");
 
   function handleAddToCart() {
-      if (sizes.length > 0 && !selectedSize) {
-          setMessage("Please select a size.");
-          return;
-      }
+    if (sizes.length > 0 && !selectedSize) {
+        setMessage("Please select a size.");
+        return;
+    }
 
-      if (colors.length > 0 && !selectedColor) {
-          setMessage("Please select a colour.");
-          return;
-      }
+    if (colors.length > 0 && !selectedColor) {
+        setMessage("Please select a colour.");
+        return;
+    }
 
-      const cartItem = {
-          productId: product.id,
-          name: product.name,
-          price: product.price,
-          size: selectedSize,
-          color: selectedColor,
-          quantity,
-          image: product.image,
+    // if (!/^[a-fA-F0-9]{24}$/.test(product.id)) {
+    //     setMessage("Product information is invalid. Please try again.");
+    //     console.error("Invalid MongoDB product ID:", product.id);
+    //     return;
+    // }
+
+    const cartItem = {
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      size: selectedSize,
+      color: selectedColor,
+      quantity,
+      image: product.image,
+    };
+
+    const existingItems = getCartItems();
+
+    const existingIndex = existingItems.findIndex(
+      (item) =>
+        item.productId === cartItem.productId &&
+        item.size === cartItem.size &&
+        item.color === cartItem.color
+    );
+
+    const updatedItems = [...existingItems];
+
+    if (existingIndex >= 0) {
+      updatedItems[existingIndex] = {
+        ...updatedItems[existingIndex],
+        quantity: updatedItems[existingIndex].quantity + quantity,
       };
+    } else {
+      updatedItems.push(cartItem);
+    }
 
-      const existingItems = getCartItems();
+    saveCartItems(updatedItems);
 
-      const existingIndex = existingItems.findIndex(
-          (item) =>
-              item.productId === cartItem.productId &&
-              item.size === cartItem.size &&
-              item.color === cartItem.color
-      );
-
-      let updatedItems;
-
-      if (existingIndex >= 0) {
-          updatedItems = existingItems.map((item, index) =>
-              index === existingIndex
-                  ? {
-                      ...item,
-                      quantity: item.quantity + quantity,
-                  }
-                  : item
-          );
-      } else {
-          updatedItems = [
-              ...existingItems,
-              cartItem,
-          ];
-      }
-
-      saveCartItems(updatedItems);
-
-      setMessage("Product added to your bag.");
+    setMessage("Product added to your bag.");
 }
 
   return (

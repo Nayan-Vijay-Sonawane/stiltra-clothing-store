@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
+import CurrentYear from "@/components/ui/CurrentYear";
 
 import { siteConfig } from "@/config/site";
 
@@ -164,7 +165,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 border-t border-[var(--color-border)] py-6 text-center sm:flex-row">
 
           <p className="text-xs text-[var(--color-secondary)]">
-            © {new Date().getFullYear()} STILTRA. All rights reserved.
+            © <CurrentYear /> STILTRA. All rights reserved.
           </p>
 
           <p className="text-xs tracking-wide text-[var(--color-secondary)]">
