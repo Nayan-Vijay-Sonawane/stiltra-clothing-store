@@ -6,7 +6,7 @@ import Product from "../models/Product";
 import type { IProduct } from "../models/Product";
 
 const wishlistProductFields =
-  "name slug category audience price originalPrice image images description sizes colors isNew";
+  "name slug category audience price originalPrice image images description sizes colors isNewArrival";
 
 // Safely extracts productId from Express route parameters.
 const getProductId = (req: Request): string | null => {
