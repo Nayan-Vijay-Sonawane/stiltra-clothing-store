@@ -7,16 +7,26 @@
  * Creates a uniquely named test product and deactivates it at the end.
  * It does not delete any real catalog records.
  */
+
+import "dotenv/config";
 import assert from "node:assert/strict";
 
-const configuredUrl = (process.env.PRODUCT_API_BASE || "http://localhost:5000")
-  .replace(/\/+$/, "");
+const configuredUrl = (
+  process.env.PRODUCT_API_BASE ||
+  "http://localhost:5000"
+).replace(/\/+$/, "");
+
 const base = configuredUrl.endsWith("/api/v1")
   ? configuredUrl
   : `${configuredUrl}/api/v1`;
+
 const key = process.env.DEV_PRODUCT_WRITE_KEY;
 
-if (!key) throw new Error("Set DEV_PRODUCT_WRITE_KEY in your terminal");
+if (!key) {
+  throw new Error(
+    "DEV_PRODUCT_WRITE_KEY is missing from backend/.env"
+  );
+}
 
 async function request(path, method = "GET", body = undefined, withKey = false) {
   const response = await fetch(`${base}${path}`, {
