@@ -1,88 +1,78 @@
+/**
+ * One-time development importer using the eight products already defined
+ * in frontend/features/products/data/products.ts.
+ *
+ * Run from the frontend folder:
+ *   npm install -D tsx
+ *   $env:DEV_PRODUCT_WRITE_KEY="your-secret-from-backend-env"
+ *   npx tsx scripts/importProducts.ts
+ *
+ * Only missing active products are created. Existing slugs are skipped.
+ */
 import { products } from "../features/products/data/products";
 
-const API_URL =
-  process.env.PRODUCT_API_BASE ??
-  "http://localhost:5000/api/v1";
+const secret = process.env.DEV_PRODUCT_WRITE_KEY;
+const configuredUrl = (process.env.PRODUCT_API_BASE || "http://localhost:5000")
+  .replace(/\/+$/, "");
+const apiBase = configuredUrl.endsWith("/api/v1")
+  ? configuredUrl
+  : `${configuredUrl}/api/v1`;
 
-const SECRET = process.env.DEV_PRODUCT_WRITE_KEY;
-
-async function importProducts() {
-  if (!SECRET) {
-    throw new Error("Development product key is missing");
+async function main() {
+  if (!secret) {
+    throw new Error("Set DEV_PRODUCT_WRITE_KEY in this terminal first");
   }
 
-  // Find products that already exist
-  const existingResponse = await fetch(`${API_URL}/products`);
-
-  if (!existingResponse.ok) {
-    throw new Error("Unable to fetch existing products");
-  }
-
-  const existingData = await existingResponse.json();
-
-  const existingSlugs = new Set(
-    existingData.products.map(
-      (product: { slug: string }) => product.slug
-    )
-  );
+  const existingResponse = await fetch(`${apiBase}/products`);
+  if (!existingResponse.ok) throw new Error("GET products failed. Start the backend first.");
+  const existing = (await existingResponse.json()) as {
+    products: Array<{ slug: string }>;
+  };
+  const existingSlugs = new Set(existing.products.map((item) => item.slug));
 
   let created = 0;
   let skipped = 0;
 
   for (const product of products) {
     if (existingSlugs.has(product.slug)) {
-      console.log(`Skipping: ${product.name}`);
+      console.log(`SKIP   ${product.slug} (already exists)`);
       skipped++;
       continue;
     }
 
+    // UI-only and legacy fields are intentionally excluded from MongoDB.
+    const { id: _legacyId, isNew, loading: _loading, ...databaseFields } = product;
     const payload = {
-      name: product.name,
-      slug: product.slug,
-      category: product.category,
-      audience: product.audience,
-      price: product.price,
-      originalPrice: product.originalPrice,
-      image: product.image,
-      images: product.images,
-      description: product.description,
-      sizes: product.sizes,
-      colors: product.colors,
-      isNewArrival: product.isNew ?? false,
+      ...databaseFields,
+      isNewArrival: isNew === true,
       isActive: true,
     };
 
-    const response = await fetch(`${API_URL}/products`, {
+    const response = await fetch(`${apiBase}/products`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-dev-product-key": SECRET,
+        "x-dev-product-key": secret,
       },
       body: JSON.stringify(payload),
     });
-
+    const result = (await response.json()) as { message?: string };
     if (response.status === 409) {
-      console.log(`Skipping duplicate: ${product.slug}`);
+      console.log(`SKIP   ${product.slug} (duplicate slug, possibly inactive)`);
       skipped++;
       continue;
     }
-
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(
-        `Failed to import ${product.name}: ${error.message}`
-      );
+      throw new Error(`Could not import ${product.slug}: ${result.message || response.status}`);
     }
-
     existingSlugs.add(product.slug);
+    console.log(`CREATED ${product.slug}`);
     created++;
-
-    console.log(`Created: ${product.name}`);
   }
-
-  console.log(
-    `Import finished: ${created} created, ${skipped} skipped`
-  );
+  console.log(`Import finished: ${created} created, ${skipped} skipped`);
 }
 
-importProducts().catch(console.error);
+main().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});
