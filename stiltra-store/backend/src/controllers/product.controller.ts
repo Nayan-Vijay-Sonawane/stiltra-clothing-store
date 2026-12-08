@@ -1,5 +1,6 @@
-import { Request, Response, NextFunction } from "express";
+import mongoose from "mongoose";
 import Product from "../models/Product";
+import { Request, Response, NextFunction } from "express";
 
 export const getProducts = async (
     req: Request,
@@ -49,6 +50,57 @@ export const getProducts = async (
     }
 };
 
+export const createProduct = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+    ) => {
+    try {
+        const {
+        name,
+        slug,
+        category,
+        audience,
+        price,
+        originalPrice,
+        image,
+        images,
+        description,
+        sizes,
+        colors,
+        isNewArrival,
+        isActive,
+        } = req.body;
+
+        const product = await Product.create({
+        name,
+        slug,
+        category,
+        audience,
+        price,
+        originalPrice,
+        image,
+        images,
+        description,
+        sizes,
+        colors,
+        isNewArrival,
+        isActive,
+        });
+
+        res.status(201).json({
+        success: true,
+        message: "Product created successfully",
+        product: {
+            ...product.toObject(),
+            id: product._id.toString(),
+        },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const getProductBySlug = async (
     req: Request,
     res: Response,
@@ -78,4 +130,50 @@ export const getProductBySlug = async (
     } catch (error) {
         next(error);
     }
+};
+
+export const updateProduct = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid product ID",
+      });
+      return;
+    }
+
+    const updatedProduct = await Product.findByIdAndUpdate(
+      id,
+      { $set: req.body },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      }
+    );
+
+    if (!updatedProduct) {
+      res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Product updated successfully",
+      product: {
+        ...updatedProduct.toObject(),
+        id: updatedProduct._id.toString(),
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
 };

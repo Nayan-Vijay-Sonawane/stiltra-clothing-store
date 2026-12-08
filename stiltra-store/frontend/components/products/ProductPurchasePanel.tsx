@@ -39,11 +39,11 @@ export default function ProductPurchasePanel({
         return;
     }
 
-    if (!/^[a-fA-F0-9]{24}$/.test(product.id)) {
-        setMessage("Product information is invalid. Please try again.");
-        console.error("Invalid MongoDB product ID:", product.id);
-        return;
-    }
+    // if (!/^[a-fA-F0-9]{24}$/.test(product.id)) {
+    //     setMessage("Product information is invalid. Please try again.");
+    //     console.error("Invalid MongoDB product ID:", product.id);
+    //     return;
+    // }
 
     console.log("PRODUCT ID:", product.id);
     console.log("PRODUCT ID LENGTH:", product.id?.length);
