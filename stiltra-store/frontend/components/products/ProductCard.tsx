@@ -13,6 +13,14 @@ interface ProductCardProps {
 export default function ProductCard({
     product,
 }: ProductCardProps) {
+
+    // Added temporarily to check the errors
+        console.log("PRODUCT DEBUG:", {
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        isValidMongoId: /^[a-fA-F0-9]{24}$/.test(product.id),
+        });
     return (
         <article className="group relative">
 
@@ -56,6 +64,7 @@ export default function ProductCard({
                         productId={product.id}
                     />
                 </div>
+                
 
             </div>
 
