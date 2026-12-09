@@ -43,7 +43,12 @@ export default function WishlistButton({
             return;
         }
 
-        if (status !== "ready") return;
+        if (status !== "ready") {
+        setMessage(
+            "Wishlist is unavailable. Please refresh and try again."
+        );
+        return;
+        }
 
         setLoading(true);
         setMessage("");
@@ -97,9 +102,14 @@ export default function WishlistButton({
                 </span>
             </button>
 
-            <span className="sr-only" role="status">
+            {message && (
+            <p
+                role="status"
+                className="mt-2 max-w-40 text-xs text-gray-600"
+            >
                 {message}
-            </span>
+            </p>
+            )}
         </div>
     );
 }

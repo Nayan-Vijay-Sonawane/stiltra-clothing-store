@@ -56,6 +56,7 @@ export const getWishlist = async (
       products: activeProducts.map((product) => ({
         ...product.toObject(),
         id: product._id.toString(),
+        isNew: product.isNewArrival,
       })),
     });
   } catch (error) {

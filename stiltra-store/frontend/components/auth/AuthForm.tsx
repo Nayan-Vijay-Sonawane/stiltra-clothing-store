@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useWishlist } from "@/features/wishlist/wishlist-context";
 
 import { loginUser, registerUser } from "@/lib/auth";
 
@@ -14,6 +15,7 @@ export default function AuthForm({
   mode,
 }: AuthFormProps) {
   const router = useRouter();
+  const { refreshWishlist } = useWishlist();
 
   const isRegister = mode === "register";
 
@@ -52,6 +54,8 @@ export default function AuthForm({
           password,
         });
       }
+
+      await refreshWishlist();
 
       router.replace("/account");
       router.refresh();
