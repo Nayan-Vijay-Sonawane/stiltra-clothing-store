@@ -1,4 +1,4 @@
-import type { CartItem } from "@/types/cart";
+// import type { CartItem } from "@/types/cart";
 
 export type PaymentMethod = "cod" | "upi" | "card";
 
@@ -28,7 +28,7 @@ export interface ShippingAddress {
 }
 
 export interface CreateOrderPayload {
-    items: CartItem[];
+    items: CreateOrderItem[];
     shippingAddress: ShippingAddress;
     paymentMethod: PaymentMethod;
 }

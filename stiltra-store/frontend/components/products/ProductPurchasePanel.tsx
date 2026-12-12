@@ -39,10 +39,16 @@ export default function ProductPurchasePanel({
         return;
     }
 
-    if (!/^[a-fA-F0-9]{24}$/.test(product.id)) {
-        setMessage("Product information is invalid. Please try again.");
-        console.error("Invalid MongoDB product ID:", product.id);
-        return;
+    const isValidMongoId = /^[a-fA-F0-9]{24}$/.test(product.id);
+
+    if (!isValidMongoId) {
+      console.error("Invalid product ID:", product.id);
+
+      setMessage(
+        "Invalid product information. Please refresh the page."
+      );
+
+      return;
     }
 
 

@@ -1,5 +1,6 @@
 import ProductListing from "@/components/products/ProductListing";
 import { products } from "@/features/products/data/products";
+import { getProducts } from "@/lib/product";
 
 export default function NewArrivalsPage() {
   const newProducts = products.filter(

@@ -1,10 +1,11 @@
 import ProductListing from "@/components/products/ProductListing";
-import { products } from "@/features/products/data/products";
+// import { products } from "@/features/products/data/products";
+import { getProducts } from "@/lib/product";
 
-export default function WomenPage() {
-  const womenProducts = products.filter(
-    (product) => product.audience === "women"
-  );
+export default async function WomenPage() {
+    const womenProducts = await getProducts({
+    audience: "women",
+  });
 
   return (
     <ProductListing

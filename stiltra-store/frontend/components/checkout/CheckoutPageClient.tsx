@@ -60,15 +60,37 @@ export default function CheckoutPageClient() {
     return;
   }
 
+  //Temporary Defensive check 
+  const invalidItem = items.find(
+    (item) => !isValidCheckoutItem(item)
+  );
+
+  if (invalidItem) {
+    console.error("Invalid checkout item:", invalidItem);
+
+    // Use your existing checkout error-state setter here.
+    // Do not send the order request.
+    return;
+  }
+
   try {
     setIsPlacingOrder(true);
     setOrderError("");
 
+    console.table(
+      items.map((item) => ({
+        productId: item.productId,
+        idLength: item.productId?.length,
+        quantity: item.quantity,
+        quantityType: typeof item.quantity,
+        size: item.size,
+        color: item.color,
+      }))
+    );
+
     const result = await createOrder({
       items: items.map((item) => ({
         productId: item.productId,
-        name: item.name,
-        price: item.price,
         size: item.size,
         color: item.color,
         quantity: item.quantity,
@@ -245,5 +267,24 @@ export default function CheckoutPageClient() {
 
       </div>
     </main>
+  );
+}
+
+
+function isValidCheckoutItem(item: {
+  productId: string;
+  quantity: number;
+  size?: string;
+  color?: string;
+}): boolean {
+  return (
+    typeof item.productId === "string" &&
+    /^[a-fA-F0-9]{24}$/.test(item.productId) &&
+    Number.isInteger(item.quantity) &&
+    item.quantity >= 1 &&
+    (item.size === undefined ||
+      typeof item.size === "string") &&
+    (item.color === undefined ||
+      typeof item.color === "string")
   );
 }

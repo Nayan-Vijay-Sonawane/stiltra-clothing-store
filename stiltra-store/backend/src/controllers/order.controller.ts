@@ -114,6 +114,7 @@ export const createOrder = async (
                     typeof item.color === "string"
                 )
             ) {
+
                 res.status(400).json({
                     success: false,
                     message: "Invalid cart item information",

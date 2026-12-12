@@ -120,6 +120,7 @@ export async function getProductBySlug(
       signal: options.signal,
     }
   );
+  
 
   if (response.status === 404) return null;
 

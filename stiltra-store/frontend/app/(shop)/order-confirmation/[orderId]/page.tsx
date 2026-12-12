@@ -181,7 +181,7 @@ export default function OrderConfirmationPage() {
 
                 <Link
                     href="/account/orders"
-                    className="flex-1 bg-[#111111] px-6 py-4 text-center text-xs uppercase tracking-widest text-white"
+                    className="flex-1 bg-[#111111] px-6 py-4 text-center text-xs uppercase tracking-widest !text-white"
                 >
                     View My Orders
                 </Link>
