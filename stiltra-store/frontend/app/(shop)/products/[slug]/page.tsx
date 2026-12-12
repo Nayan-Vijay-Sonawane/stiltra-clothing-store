@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { products } from "@/features/products/data/products";
+import { getProductBySlug } from "@/lib/product";
 import ProductDetails from "@/components/products/ProductDetails";
 
 interface PageProps {
@@ -13,9 +14,7 @@ export default async function ProductPage({
 }: PageProps) {
   const { slug } = await params;
 
-  const product = products.find(
-    (item) => item.slug === slug
-  );
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     notFound();
