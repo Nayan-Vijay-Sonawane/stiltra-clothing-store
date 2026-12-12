@@ -33,6 +33,13 @@ export interface CreateOrderPayload {
     paymentMethod: PaymentMethod;
 }
 
+export interface CreateOrderItem {
+    productId: string;
+    size?: string;
+    color?: string;
+    quantity: number;
+}
+
 export interface OrderItem {
     product: string;
     name: string;
