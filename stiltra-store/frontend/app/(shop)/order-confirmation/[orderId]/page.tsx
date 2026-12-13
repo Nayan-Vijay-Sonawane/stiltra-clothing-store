@@ -9,6 +9,9 @@ import { formatPrice } from "@/lib/cart";
 
 import type { Order } from "@/types/order";
 
+import OrderTracking from "@/components/orders/OrderTracking";
+import OrderItems from "@/components/orders/OrderItems";
+
 export default function OrderConfirmationPage() {
     const params = useParams<{ orderId: string }>();
 
@@ -99,7 +102,7 @@ export default function OrderConfirmationPage() {
                 </h1>
 
                 <p className="mt-4 text-sm text-gray-500">
-                    Your order has been successfully placed.
+                    View your order information and current delivery status.
                 </p>
 
                 <p className="mt-5 text-sm font-medium">
@@ -150,6 +153,14 @@ export default function OrderConfirmationPage() {
                     </span>
                 </div>
 
+            </div>
+
+            <div className="mt-10">
+                <OrderTracking status={order.orderStatus} />
+            </div>
+
+            <div className="mt-8">
+                <OrderItems items={order.items} />
             </div>
 
             <div className="mt-8">
