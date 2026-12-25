@@ -1,8 +1,9 @@
 import ProductListing from "@/components/products/ProductListing";
-// import { products } from "@/features/products/data/products";
 import { getProducts } from "@/lib/product";
+import { Suspense } from "react";
+import CollectionLoading from "@/components/products/CollectionLoading";
 
-export default async function WomenPage() {
+async function WomenPageContent() {
     const womenProducts = await getProducts({
     audience: "women",
   });
@@ -13,5 +14,13 @@ export default async function WomenPage() {
       description="Effortless styles designed for comfort and confidence."
       products={womenProducts}
     />
+  );
+}
+
+export default function WomenPage() {
+  return (
+    <Suspense fallback={<CollectionLoading />}>
+      <WomenPageContent />
+    </Suspense>
   );
 }

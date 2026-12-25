@@ -15,6 +15,10 @@
   --color-border: #E8E5DF;
   --foreground: #171717;
 
+
+  --font-cormorant: "Cormorant Garamond Variable", Georgia, serif;
+  --font-dm-sans: "DM Sans Variable", Arial, sans-serif;
+
   /* Typography */
   --font-body: var(--font-dm-sans), sans-serif;
   --font-heading: var(--font-cormorant), serif;
