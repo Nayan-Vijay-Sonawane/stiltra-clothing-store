@@ -9,7 +9,7 @@ import type { Product } from "@/types/product";
 interface ProductCardProps {
     product: Product;
 }
-
+    
 export default function ProductCard({
     product,
 }: ProductCardProps) {
