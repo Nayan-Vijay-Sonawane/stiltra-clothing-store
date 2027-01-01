@@ -2,7 +2,7 @@ import type { AdminOrdersResponse, UpdateOrderStatusPayload, UpdateOrderStatusRe
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-async function adminRequest<T>(
+export async function adminRequest<T>(
     endpoint: string,
     options: RequestInit = {}
 ): Promise<T> {
