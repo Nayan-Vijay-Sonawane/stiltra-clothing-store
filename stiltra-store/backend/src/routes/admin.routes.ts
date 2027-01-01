@@ -1,61 +1,109 @@
 import { Router } from "express";
+import type { RequestHandler } from "express";
 
 import { protect } from "../middleware/auth.middleware";
 import { requireAdmin } from "../middleware/admin.middleware";
 
-import { getAdminOrders, updateOrderStatus, } from "../controllers/admin.controller";
+import { getAdminOrders, updateOrderStatus } from "../controllers/admin.controller";
+
+import {
+    getAdminProducts,
+    createAdminProduct,
+    updateAdminProduct,
+    updateAdminProductStatus,
+} from "../controllers/admin-product.contoller";
+
 
 const router = Router();
 
-// Admin responses must not be cached.
+
+// Prevent caching administrative responses.
 
 router.use((req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
     next();
 });
 
-// Verify authentication and administrator role.
+
+// Authentication and authorization.
 
 router.use(protect);
 router.use(requireAdmin);
 
-// GET /api/v1/admin/orders
 
-router.get("/orders", getAdminOrders);
+// Shared protection for admin mutation requests.
 
-// PATCH /api/v1/admin/orders/:orderId/status
+const requireTrustedMutation: RequestHandler = (
+    req,
+    res,
+    next
+) => {
+
+    const trustedOrigin = process.env.FRONTEND_URL;
+
+    if (
+        !trustedOrigin ||
+        req.get("Origin") !== trustedOrigin
+    ) {
+        res.status(403).json({
+            success: false,
+            message: "Untrusted request origin",
+        });
+
+        return;
+    }
+
+    if (!req.is("application/json")) {
+        res.status(415).json({
+            success: false,
+            message: "JSON content required",
+        });
+
+        return;
+    }
+
+    next();
+};
+
+
+// ORDER MANAGEMENT — DAY 16
+
+router.get(
+    "/orders",
+    getAdminOrders
+);
 
 router.patch(
     "/orders/:orderId/status",
-
-    // Additional protection for cookie-authenticated updates.
-
-    (req, res, next) => {
-        const trustedOrigin = process.env.FRONTEND_URL;
-
-        if (
-            !trustedOrigin ||
-            req.get("Origin") !== trustedOrigin
-        ) {
-            res.status(403).json({
-                success: false,
-                message: "Untrusted request origin",
-            });
-            return;
-        }
-
-        if (!req.is("application/json")) {
-            res.status(415).json({
-                success: false,
-                message: "JSON content required",
-            });
-            return;
-        }
-
-        next();
-    },
-
+    requireTrustedMutation,
     updateOrderStatus
 );
+
+
+// PRODUCT MANAGEMENT — DAY 17
+
+router.get(
+    "/products",
+    getAdminProducts
+);
+
+router.post(
+    "/products",
+    requireTrustedMutation,
+    createAdminProduct
+);
+
+router.put(
+    "/products/:productId",
+    requireTrustedMutation,
+    updateAdminProduct
+);
+
+router.patch(
+    "/products/:productId/status",
+    requireTrustedMutation,
+    updateAdminProductStatus
+);
+
 
 export default router;

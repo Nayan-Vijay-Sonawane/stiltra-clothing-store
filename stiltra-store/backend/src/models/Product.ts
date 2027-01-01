@@ -17,6 +17,7 @@ export interface IProduct extends Document {
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
+    stockQuantity?: number | null;
 }
 
 const productSchema = new Schema<IProduct>(
@@ -56,6 +57,18 @@ const productSchema = new Schema<IProduct>(
         originalPrice: {
             type: Number,
             min: 0,
+        },
+
+        stockQuantity: {
+        type: Number,
+        min: 0,
+        max: 1000000,
+        default: null,
+        validate: {
+            validator: (value: number | null | undefined) =>
+                value == null || Number.isSafeInteger(value),
+            message: "Stock must be a non-negative integer",
+            },
         },
 
         image: {
