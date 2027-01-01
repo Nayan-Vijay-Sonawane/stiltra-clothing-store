@@ -128,24 +128,28 @@ export default function AdminLayout({
                         </span>
                     </Link>
 
-                    <nav className="flex items-center gap-6 text-sm">
+                    <nav className="flex flex-wrap items-center gap-6 text-sm">
 
-                        <Link href="/admin">
-                            Dashboard
-                        </Link>
+                    <Link href="/admin">
+                        Dashboard
+                    </Link>
 
-                        <Link href="/account">
-                            My Account
-                        </Link>
+                    <Link href="/admin/products">
+                        Products
+                    </Link>
 
-                        <Link
-                            href="/"
-                            className="underline underline-offset-4"
-                        >
-                            View Store
-                        </Link>
+                    <Link href="/account">
+                        My Account
+                    </Link>
 
-                    </nav>
+                    <Link
+                        href="/"
+                        className="underline underline-offset-4"
+                    >
+                        View Store
+                    </Link>
+
+                </nav>
 
                 </div>
 
