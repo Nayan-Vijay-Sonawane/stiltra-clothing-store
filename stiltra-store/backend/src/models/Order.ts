@@ -1,7 +1,4 @@
-import mongoose, {
-    Document,
-    Schema,
-} from "mongoose";
+import mongoose, { Document, Schema } from "mongoose";
 
 export type PaymentMethod = "cod" | "upi" | "card";
 
@@ -19,6 +16,11 @@ export type PaymentStatus =
     | "failed"
     | "refunded";
 
+export type InventoryStatus =
+    | "untracked"
+    | "deducted"
+    | "restored";
+
 export interface IOrderItem {
     product: mongoose.Types.ObjectId;
     name: string;
@@ -29,6 +31,7 @@ export interface IOrderItem {
     color: string;
     quantity: number;
     lineTotal: number;
+    inventoryStatus?: InventoryStatus;
 }
 
 export interface IShippingAddress {
@@ -107,6 +110,12 @@ const orderItemSchema = new Schema<IOrderItem>(
             type: Number,
             required: true,
             min: 0,
+        },
+
+        inventoryStatus: {
+            type: String,
+            enum: ["untracked", "deducted", "restored"],
+            default: "untracked",
         },
     },
     { _id: false }
