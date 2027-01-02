@@ -454,8 +454,29 @@ export const updateAdminProduct = async (
                     },
                 };
 
-        const product = await Product.findByIdAndUpdate(
-            productId,
+        const expectedStockQuantity = req.body.expectedStockQuantity;
+
+        if (
+            expectedStockQuantity !== null &&
+            (
+                typeof expectedStockQuantity !== "number" ||
+                !Number.isInteger(expectedStockQuantity) ||
+                expectedStockQuantity < 0 ||
+                expectedStockQuantity > 1000000
+            )
+        ) {
+            res.status(400).json({
+                success: false,
+                message: "Invalid expected stock quantity",
+            });
+            return;
+        }
+
+        const product = await Product.findOneAndUpdate(
+            {
+                _id: productId,
+                stockQuantity: expectedStockQuantity,
+            },
             update,
             {
                 new: true,
@@ -464,11 +485,20 @@ export const updateAdminProduct = async (
         );
 
         if (!product) {
-            throw new ProductInputError(
-                "Product not found",
-                404
-            );
-        }
+
+        const productExists = await Product.exists({
+            _id: productId,
+        });
+
+        res.status(productExists ? 409 : 404).json({
+            success: false,
+            message: productExists
+                ? "Inventory has changed. Reload the product before saving."
+                : "Product not found",
+        });
+
+        return;
+    }
 
         res.status(200).json({
             success: true,

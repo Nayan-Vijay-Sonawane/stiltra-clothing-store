@@ -1,7 +1,12 @@
-import type { Request, Response, } from "express";
+import type { Request, Response, NextFunction } from "express";
 
 import mongoose from "mongoose";
 import Order from "../models/Order";
+
+import {
+    restoreInventory,
+    InventoryError,
+} from "../services/inventory.service";
 
 const ORDER_STATUSES = [
     "pending",
@@ -144,148 +149,166 @@ export const getAdminOrders = async (
 
 export const updateOrderStatus = async (
     req: Request,
-    res: Response
-): Promise<void> => {
+    res: Response,
+    next: NextFunction
+) => {
     try {
         const orderId = req.params.orderId;
 
-        const orderStatus = req.body?.orderStatus;
-        const expectedStatus = req.body?.expectedStatus;
-
-        // Validate MongoDB ID.
+        const {
+            orderStatus,
+            expectedStatus,
+        } = req.body ?? {};
 
         if (
             typeof orderId !== "string" ||
             !mongoose.Types.ObjectId.isValid(orderId)
         ) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid order ID",
-            });
-            return;
+            throw new InventoryError(
+                "Invalid order ID",
+                400
+            );
         }
-
-        // Validate requested statuses.
 
         if (
             !isOrderStatus(orderStatus) ||
             !isOrderStatus(expectedStatus)
         ) {
-            res.status(400).json({
-                success: false,
-                message: "Invalid order status",
-            });
-            return;
+            throw new InventoryError(
+                "Invalid order status",
+                400
+            );
         }
 
-        const order = await Order.findById(orderId)
-            .select(
-                "orderStatus paymentMethod paymentStatus"
-            )
-            .lean();
+        const updatedOrder =
+            await mongoose.connection.transaction(
+                async (session) => {
 
-        if (!order) {
-            res.status(404).json({
-                success: false,
-                message: "Order not found",
-            });
-            return;
-        }
+                    const order = await Order.findById(orderId)
+                        .session(session);
 
-        // Prevent updates from an outdated admin screen.
+                    if (!order) {
+                        throw new InventoryError(
+                            "Order not found",
+                            404
+                        );
+                    }
 
-        if (order.orderStatus !== expectedStatus) {
-            res.status(409).json({
-                success: false,
-                message: "Order has changed. Refresh and try again",
-            });
-            return;
-        }
+                    if (
+                        order.orderStatus !== expectedStatus
+                    ) {
+                        throw new InventoryError(
+                            "Order has changed. Please refresh and try again."
+                        );
+                    }
 
-        // Prevent invalid status transitions.
+                    const allowedTransitions =
+                        STATUS_TRANSITIONS[
+                            expectedStatus
+                        ] as readonly string[];
 
-        if (
-            !STATUS_TRANSITIONS[expectedStatus].includes(
-                orderStatus
-            )
-        ) {
-            res.status(400).json({
-                success: false,
-                message: `Cannot change order from ${expectedStatus} to ${orderStatus}`,
-            });
-            return;
-        }
+                    if (
+                        !allowedTransitions.includes(orderStatus)
+                    ) {
+                        throw new InventoryError(
+                            "Invalid order status transition"
+                        );
+                    }
 
-        // Online payment orders must be paid before processing.
+                    // Paid orders require a separate
+                    // cancellation and refund workflow.
 
-        if (
-            order.paymentMethod !== "cod" &&
-            order.paymentStatus !== "paid" &&
-            orderStatus !== "cancelled"
-        ) {
-            res.status(409).json({
-                success: false,
-                message: "Online payment has not been verified",
-            });
-            return;
-        }
+                    if (
+                        orderStatus === "cancelled" &&
+                        order.paymentStatus === "paid"
+                    ) {
+                        throw new InventoryError(
+                            "Paid orders require refund processing before cancellation"
+                        );
+                    }
 
-        // Paid orders require a proper refund workflow.
+                    // Online orders must be paid before
+                    // fulfillment can begin.
 
-        if (
-            orderStatus === "cancelled" &&
-            order.paymentStatus === "paid"
-        ) {
-            res.status(409).json({
-                success: false,
-                message: "Paid orders require refund handling before cancellation",
-            });
-            return;
-        }
+                    if (
+                        order.paymentMethod !== "cod" &&
+                        order.paymentStatus !== "paid" &&
+                        orderStatus !== "cancelled"
+                    ) {
+                        throw new InventoryError(
+                            "Online payment must be completed first"
+                        );
+                    }
 
-        // Update only the allowed field.
-        // Check previous state again to prevent concurrent updates.
+                    // Restore only inventory that was
+                    // previously deducted.
 
-        const updatedOrder = await Order.findOneAndUpdate(
-            {
-                _id: orderId,
-                orderStatus: expectedStatus,
-                paymentStatus: order.paymentStatus,
-                paymentMethod: order.paymentMethod,
-            },
-            {
-                $set: {
-                    orderStatus,
-                },
-            },
-            {
-                new: true,
-                runValidators: true,
-            }
-        ).select("orderStatus");
+                    const shouldRestoreInventory =
+                        orderStatus === "cancelled" &&
+                        order.inventoryStatus === "deducted";
 
-        if (!updatedOrder) {
-            res.status(409).json({
-                success: false,
-                message: "Order changed during update. Please refresh",
-            });
-            return;
-        }
+                    const updated = await Order.findOneAndUpdate(
+                        {
+                            _id: orderId,
+                            orderStatus: expectedStatus,
+                            paymentStatus: order.paymentStatus,
+                            paymentMethod: order.paymentMethod,
+                        },
+                        {
+                            $set: {
+                                orderStatus,
+
+                                ...(shouldRestoreInventory
+                                    ? {
+                                        inventoryStatus: "restored",
+                                    }
+                                    : {}),
+                            },
+                        },
+                        {
+                            new: true,
+                            runValidators: true,
+                            session,
+                        }
+                    );
+
+                    if (!updated) {
+                        throw new InventoryError(
+                            "Order has changed. Please refresh."
+                        );
+                    }
+
+                    if (shouldRestoreInventory) {
+                        await restoreInventory(
+                            order.items,
+                            session
+                        );
+                    }
+
+                    return updated;
+                }
+            );
 
         res.status(200).json({
             success: true,
             message: "Order status updated successfully",
-
             order: {
                 id: updatedOrder._id.toString(),
                 orderStatus: updatedOrder.orderStatus,
+                inventoryStatus: updatedOrder.inventoryStatus,
             },
         });
 
-    } catch {
-        res.status(500).json({
-            success: false,
-            message: "Unable to update order status",
-        });
+    } catch (error) {
+
+        if (error instanceof InventoryError) {
+            res.status(error.status).json({
+                success: false,
+                message: error.message,
+            });
+            return;
+        }
+
+        next(error);
     }
 };
