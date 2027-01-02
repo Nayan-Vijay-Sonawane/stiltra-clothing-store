@@ -53,3 +53,9 @@ export interface AdminProductMutationResponse {
     message: string;
     id: string;
 }
+
+export interface UpdateAdminProductPayload
+    extends AdminProductFields {
+
+    expectedStockQuantity: number | null;
+}
