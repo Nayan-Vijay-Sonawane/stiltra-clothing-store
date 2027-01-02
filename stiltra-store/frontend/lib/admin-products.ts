@@ -5,6 +5,7 @@ import type {
     CreateAdminProductPayload,
     AdminProductsResponse,
     AdminProductMutationResponse,
+    UpdateAdminProductPayload,
 } from "@/types/admin-product";
 
 
@@ -41,7 +42,7 @@ export async function createAdminProduct(
 
 export async function updateAdminProduct(
     productId: string,
-    payload: AdminProductFields
+    payload: UpdateAdminProductPayload
 ): Promise<AdminProductMutationResponse> {
 
     return adminRequest<AdminProductMutationResponse>(

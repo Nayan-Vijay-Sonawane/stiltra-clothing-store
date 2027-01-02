@@ -14,4 +14,6 @@ export interface Product {
   originalPrice?: number;
   isNew?: boolean;
   loading?: "eager" | "lazy";
+
+  stockQuantity?: number | null;
 }
